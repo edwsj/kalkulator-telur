@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Kalkulator Telur</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; }
+    li { margin: 4px 0; }
+    .lulus { color: #1b7a3a; }
+    .gagal { color: #c62828; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Uji Kalkulator Telur</h1>
+  <p id="ringkas">Menjalankan…</p>
+  <ul id="hasil"></ul>
+  <script type="module">
+    import { formatRupiah, formatRibuan, parseQty, parseHarga, hitungTotal, hitungKembalian } from './js/hitung.js';
+    import { validasiImpor, buatEkspor } from './js/impor-ekspor.js';
+
+    const hasil = [];
+    function uji(nama, fn) {
+      try { fn(); hasil.push([nama, true]); }
+      catch (e) { hasil.push([nama, false, e.message]); }
+    }
+    function sama(a, b) {
+      if (JSON.stringify(a) !== JSON.stringify(b)) {
+        throw new Error(`diharapkan ${JSON.stringify(b)}, didapat ${JSON.stringify(a)}`);
+      }
+    }
+    function galat(fn) {
+      try { fn(); } catch { return; }
+      throw new Error('seharusnya melempar galat');
+    }
+
+    const skus = [
+      { id: 'eropa1700', harga: 1700 }, { id: 'eropa1800', harga: 1800 }, { id: 'eropa2000', harga: 2000 },
+      { id: 'kampung', harga: 3000 }, { id: 'omega', harga: 2500 }, { id: 'bebekhijau', harga: 3000 },
+      { id: 'bebek3000', harga: 3000 }, { id: 'bebek2800', harga: 2800 },
+    ];
+    const qty = { eropa1700: 30, kampung: 10, bebek2800: 12 };
+    const total = hitungTotal(skus, qty);
+
+    uji('Eropa 1700×30 + Kampung×10 + Bebek Biasa 2800×12 = 52 butir', () => sama(total.butir, 52));
+    uji('… = Rp114.600', () => sama(formatRupiah(total.rupiah), 'Rp114.600'));
+    uji('Uang 150.000 → kembalian Rp35.400', () => sama(hitungKembalian(114600, 150000).teks, 'Rp35.400'));
+    uji('Uang 100.000 → "Kurang Rp14.600" (status kurang)', () => {
+      const k = hitungKembalian(114600, 100000);
+      sama(k.teks, 'Kurang Rp14.600');
+      sama(k.status, 'kurang');
+    });
+    uji('Uang Pas → Rp0', () => sama(hitungKembalian(114600, 114600).teks, 'Rp0'));
+    uji('Uang kosong → "-"', () => sama(hitungKembalian(114600, null).teks, '-'));
+    uji('Format ribuan 150000 → 150.000', () => sama(formatRibuan(150000), '150.000'));
+    uji('Format ribuan 0 → 0', () => sama(formatRibuan(0), '0'));
+    uji('Qty: "12" → 12, "" → 0, "-3" → 3, "a5" → 5', () => {
+      sama(parseQty('12'), 12); sama(parseQty(''), 0); sama(parseQty('-3'), 3); sama(parseQty('a5'), 5);
+    });
+    uji('Harga: "1700" & "1.700" valid; 0, -5, 1.5, "abc" ditolak', () => {
+      sama(parseHarga('1700'), 1700); sama(parseHarga('1.700'), 1700);
+      sama(parseHarga('0'), null); sama(parseHarga('-5'), null);
+      sama(parseHarga('1,5'), null); sama(parseHarga('abc'), null); sama(parseHarga(''), null);
+    });
+    uji('Total kosong = 0 butir, Rp0', () => sama(hitungTotal(skus, {}), { butir: 0, rupiah: 0 }));
+
+    uji('Export lalu import menghasilkan data yang sama', () => {
+      const jenis = [{ id: 'a', nama: 'Telur Eropa' }, { id: 'b', nama: 'Telur Omega' }];
+      const sku = [{ jenisId: 'a', harga: 1700 }, { jenisId: 'a', harga: 1800 }, { jenisId: 'b', harga: 2500 }];
+      const teks = JSON.stringify(buatEkspor(jenis, sku));
+      sama(validasiImpor(teks), [['Telur Eropa', [1700, 1800]], ['Telur Omega', [2500]]]);
+    });
+    uji('Import menolak JSON rusak, harga 0, desimal, nama ganda', () => {
+      galat(() => validasiImpor('{bukan json'));
+      galat(() => validasiImpor('{"telur":[{"nama":"A","harga":[0]}]}'));
+      galat(() => validasiImpor('{"telur":[{"nama":"A","harga":[1.5]}]}'));
+      galat(() => validasiImpor('{"telur":[{"nama":"A","harga":[1]},{"nama":"a","harga":[2]}]}'));
+      galat(() => validasiImpor('{"telur":[]}'));
+    });
+
+    const ul = document.getElementById('hasil');
+    let gagal = 0;
+    for (const [nama, ok, pesan] of hasil) {
+      if (!ok) gagal++;
+      const li = document.createElement('li');
+      li.className = ok ? 'lulus' : 'gagal';
+      li.textContent = (ok ? '✔ ' : '✘ ') + nama + (ok ? '' : ' — ' + pesan);
+      ul.append(li);
+    }
+    const r = document.getElementById('ringkas');
+    r.textContent = gagal ? `${gagal} dari ${hasil.length} uji GAGAL` : `Semua ${hasil.length} uji lulus`;
+    r.className = gagal ? 'gagal' : 'lulus';
+    document.title = r.textContent;
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c77d0a">
+  <meta name="description" content="Kalkulator harga telur, bisa dipakai offline.">
+  <title>Kalkulator Telur</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kalkulator Telur">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="kepala">
+    <h1>Kalkulator Telur</h1>
+    <nav class="tab" role="tablist">
+      <button type="button" role="tab" id="tab-hitung" aria-controls="layar-hitung" aria-selected="true">Hitung</button>
+      <button type="button" role="tab" id="tab-daftar" aria-controls="layar-daftar" aria-selected="false">Daftar Telur</button>
+    </nav>
+  </header>
+
+  <div id="banner-update" class="banner" hidden>
+    <span>Versi baru tersedia.</span>
+    <button type="button" id="btn-muat-ulang">Muat ulang</button>
+  </div>
+
+  <!-- LAYAR 1: HITUNG -->
+  <main id="layar-hitung" class="layar" role="tabpanel" aria-labelledby="tab-hitung">
+    <div id="daftar-hitung" class="daftar-hitung"></div>
+
+    <section id="pembayaran" class="kartu pembayaran" aria-label="Pembayaran">
+      <div class="baris-bayar">
+        <span class="label">Total</span>
+        <span id="bayar-total" class="nilai-total">Rp0</span>
+      </div>
+
+      <div class="baris-bayar uang">
+        <span class="label">Uang Diterima</span>
+        <div class="kotak-uang">
+          <output id="uang-tampil" class="uang-tampil kosong" aria-live="polite">0</output>
+          <button type="button" class="btn-hapus-uang" data-kunci="C" aria-label="Kosongkan uang diterima">C</button>
+        </div>
+      </div>
+
+      <div class="cepat">
+        <button type="button" id="btn-uang-pas">Uang Pas</button>
+        <button type="button" data-isi="50000">50.000</button>
+        <button type="button" data-isi="100000">100.000</button>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button type="button" data-kunci="1">1</button>
+        <button type="button" data-kunci="2">2</button>
+        <button type="button" data-kunci="3">3</button>
+        <button type="button" data-kunci="4">4</button>
+        <button type="button" data-kunci="5">5</button>
+        <button type="button" data-kunci="6">6</button>
+        <button type="button" data-kunci="7">7</button>
+        <button type="button" data-kunci="8">8</button>
+        <button type="button" data-kunci="9">9</button>
+        <button type="button" data-kunci="000">000</button>
+        <button type="button" data-kunci="0">0</button>
+        <button type="button" data-kunci="⌫" aria-label="Hapus satu angka">⌫</button>
+      </div>
+
+      <div class="baris-bayar kembalian-wrap">
+        <span class="label">Kembalian</span>
+        <span id="kembalian" class="kembalian kosong" aria-live="polite">-</span>
+      </div>
+    </section>
+
+    <button type="button" id="btn-reset" class="btn-reset">Reset</button>
+  </main>
+
+  <!-- LAYAR 2: DAFTAR TELUR -->
+  <main id="layar-daftar" class="layar" role="tabpanel" aria-labelledby="tab-daftar" hidden>
+    <button type="button" id="btn-tambah-jenis" class="btn-utama lebar">+ Tambah Jenis Telur</button>
+    <div id="daftar-kelola"></div>
+
+    <section class="kartu data">
+      <h2>Data</h2>
+      <div class="dua-tombol">
+        <button type="button" id="btn-ekspor">Export JSON</button>
+        <button type="button" id="btn-impor">Import JSON</button>
+      </div>
+      <input type="file" id="file-impor" accept="application/json,.json" hidden>
+      <p class="kecil" id="status-simpan"></p>
+      <p class="kecil" id="versi-app"></p>
+    </section>
+  </main>
+
+  <footer id="ringkasan" class="ringkasan">
+    <button type="button" id="btn-ke-bayar" class="ringkasan-isi" aria-label="Lihat pembayaran">
+      <span><strong id="total-butir">0</strong> butir</span>
+      <strong id="total-rupiah" class="total-rupiah">Rp0</strong>
+    </button>
+  </footer>
+
+  <dialog id="dialog" class="dialog"></dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
