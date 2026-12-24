@@ -147,7 +147,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--utama); out
 .btn-hapus-uang { min-width: 64px; font-weight: 700; }
 
 .cepat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
-.cepat button { font-weight: 700; background: var(--utama-muda); border-color: #f0d9b0; }
+.cepat button { padding: 0 6px; font-weight: 700; background: var(--utama-muda); border-color: #f0d9b0; }
 
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
 .keypad button { min-height: 58px; font-size: 1.5rem; font-weight: 600; }

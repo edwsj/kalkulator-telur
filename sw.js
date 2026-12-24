@@ -2,7 +2,7 @@
 // PENTING: naikkan VERSI setiap kali file aplikasi diubah, agar HP pengguna
 // mengunduh versi baru. Data (harga, qty) di IndexedDB tidak tersentuh.
 
-const VERSI = 'v1.0.0';
+const VERSI = 'v1.1.0';
 const CACHE = 'telur-' + VERSI;
 
 const FILE = [

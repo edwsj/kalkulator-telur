@@ -16,7 +16,7 @@
   <p id="ringkas">Menjalankan…</p>
   <ul id="hasil"></ul>
   <script type="module">
-    import { formatRupiah, formatRibuan, parseQty, parseHarga, hitungTotal, hitungKembalian } from './js/hitung.js';
+    import { formatRupiah, formatRibuan, parseQty, parseHarga, hitungTotal, hitungKembalian, opsiUang } from './js/hitung.js';
     import { validasiImpor, buatEkspor } from './js/impor-ekspor.js';
 
     const hasil = [];
@@ -63,6 +63,21 @@
       sama(parseHarga('1,5'), null); sama(parseHarga('abc'), null); sama(parseHarga(''), null);
     });
     uji('Total kosong = 0 butir, Rp0', () => sama(hitungTotal(skus, {}), { butir: 0, rupiah: 0 }));
+
+    for (const [t, harap] of [
+      [0, []], [8000, [10000, 20000]], [10000, [20000, 50000]], [17000, [20000, 50000]],
+      [30000, [50000, 100000]], [45000, [50000, 100000]], [50000, [100000, 150000]],
+      [60000, [100000, 150000]], [62000, [70000, 100000]], [96000, [100000, 150000]],
+      [100000, [150000, 200000]], [114600, [120000, 150000]], [1162000, [1170000, 1200000]],
+    ]) {
+      uji(`Opsi uang ${formatRupiah(t)} → ${harap.map(formatRibuan).join(' / ') || 'tidak ada'}`, () => sama(opsiUang(t), harap));
+    }
+    uji('Opsi uang: selalu dua nominal naik di atas total (100 s.d. 500.000)', () => {
+      for (let t = 100; t <= 500000; t += 100) {
+        const o = opsiUang(t);
+        if (o.length !== 2 || !(o[0] > t && o[1] > o[0])) throw new Error(`total ${t}: ${o}`);
+      }
+    });
 
     uji('Export lalu import menghasilkan data yang sama', () => {
       const jenis = [{ id: 'a', nama: 'Telur Eropa' }, { id: 'b', nama: 'Telur Omega' }];

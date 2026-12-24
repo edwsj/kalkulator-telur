@@ -1,10 +1,10 @@
 import {
-  formatRibuan, formatRupiah, parseQty, parseHarga, hitungTotal, hitungKembalian,
+  formatRibuan, formatRupiah, parseQty, parseHarga, hitungTotal, hitungKembalian, opsiUang,
 } from './hitung.js';
 import * as db from './db.js';
 import { buatEkspor, namaFileEkspor, validasiImpor } from './impor-ekspor.js';
 
-const VERSI_APP = '1.0.0';
+const VERSI_APP = '1.1.0';
 const MAKS_DIGIT_UANG = 12;
 const MAKS_DIGIT_QTY = 5;
 
@@ -287,6 +287,13 @@ function perbaruiAngka() {
   kem.className = 'kembalian ' + k.status;
 
   $('#btn-uang-pas').disabled = rupiah === 0;
+  const opsi = opsiUang(rupiah);
+  document.querySelectorAll('.opsi-uang').forEach((btn, i) => {
+    const ada = opsi[i] !== undefined;
+    btn.disabled = !ada;
+    btn.textContent = ada ? formatRibuan(opsi[i]) : '-';
+    btn.dataset.isi = ada ? String(opsi[i]) : '';
+  });
 }
 
 $('#btn-ke-bayar').onclick = () => {

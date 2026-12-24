@@ -45,6 +45,30 @@ export function hitungTotal(skus, qty) {
 }
 
 /**
+ * Dua nominal yang paling mungkin dibayarkan pembeli, mengikuti pecahan uang.
+ * Dihitung dari sisa di atas kelipatan 100.000. Selalu lebih besar dari total,
+ * karena nominal yang sama sudah ada di tombol Uang Pas.
+ * @param {number} total
+ * @returns {number[]} dua nominal naik, atau [] jika total 0
+ */
+export function opsiUang(total) {
+  if (!(total > 0)) return [];
+  const sisa = total % 100000;
+  const dasar = total - sisa;
+  let opsi;
+  if (sisa === 0) {
+    opsi = [50000, 100000];
+  } else if (sisa <= 50000) {
+    opsi = [10000, 20000, 50000, 100000].filter((p) => p > sisa);
+  } else {
+    const bulat = Math.ceil(sisa / 10000) * 10000;
+    opsi = bulat > sisa && bulat < 100000 ? [bulat, 100000] : [100000];
+  }
+  if (opsi.length < 2) opsi.push(150000);
+  return opsi.slice(0, 2).map((n) => dasar + n);
+}
+
+/**
  * Status kembalian.
  * @param {number} total
  * @param {number|null} uang  null = belum diisi
